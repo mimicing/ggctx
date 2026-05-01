@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GGCTX — Roblox Scripter</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --surface: #111116;
+    --surface2: #18181f;
+    --accent: #ff3c3c;
+    --accent2: #ff7b39;
+    --accent-glow: rgba(255, 60, 60, 0.18);
+    --text: #eeeef2;
+    --muted: #7a7a90;
+    --border: rgba(255,255,255,0.07);
+    --mono: 'DM Mono', monospace;
+    --display: 'Syne', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--display);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 3rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,12,0.85);
+    backdrop-filter: blur(16px);
+  }
+
+  .nav-logo {
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .nav-logo span {
+    color: var(--accent);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--text); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 8rem 3rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,60,60,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,60,60,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(255,60,60,0.12) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -60%);
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 900px;
+    animation: fadeUp 0.9s ease both;
+  }
+
+  .hero-tag {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .hero-tag::before {
+    content: '';
+    display: inline-block;
+    width: 32px; height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-size: clamp(3.5rem, 9vw, 7rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+  }
+
+  h1 .line2 {
+    -webkit-text-stroke: 1.5px rgba(255,255,255,0.25);
+    color: transparent;
+  }
+
+  .hero-desc {
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 520px;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 0.85rem 2rem;
+    font-family: var(--display);
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.2s;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+
+  .btn-primary:hover {
+    background: #ff5555;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(255,60,60,0.35);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0.85rem 2rem;
+    font-family: var(--display);
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.2s;
+  }
+
+  .btn-ghost:hover {
+    border-color: rgba(255,255,255,0.25);
+    background: rgba(255,255,255,0.04);
+  }
+
+  /* SCROLLING TICKER */
+  .ticker {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 0.85rem 0;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .ticker-inner {
+    display: flex;
+    gap: 0;
+    animation: scroll 25s linear infinite;
+    width: max-content;
+  }
+
+  .ticker-item {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0 2.5rem;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+  }
+
+  .ticker-item::after {
+    content: '◆';
+    color: var(--accent);
+    font-size: 0.5rem;
+  }
+
+  @keyframes scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 6rem 3rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-label::before {
+    content: attr(data-num);
+    opacity: 0.4;
+  }
+
+  h2 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    margin-bottom: 3rem;
+    line-height: 1.1;
+  }
+
+  /* ABOUT */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .about-text p {
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.9;
+    margin-bottom: 1.25rem;
+  }
+
+  .about-text p strong {
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .stat-box {
+    background: var(--surface);
+    padding: 2rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.2s;
+  }
+
+  .stat-box:hover { background: var(--surface2); }
+
+  .stat-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 0;
+    background: var(--accent);
+    transition: height 0.3s ease;
+  }
+
+  .stat-box:hover::before { height: 100%; }
+
+  .stat-num {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-num span { color: var(--accent); }
+
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* SKILLS */
+  .skills-section { background: var(--surface); border-radius: 0; }
+
+  .skills-wrapper {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .skill-card {
+    background: var(--bg);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.25s;
+  }
+
+  .skill-card:hover { background: var(--surface2); }
+
+  .skill-icon {
+    font-size: 1.75rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .skill-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+
+  .skill-desc {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .skill-tag {
+    display: inline-block;
+    margin-top: 1rem;
+    font-family: var(--mono);
+    font-size: 0.67rem;
+    color: var(--accent);
+    background: rgba(255,60,60,0.08);
+    border: 1px solid rgba(255,60,60,0.2);
+    padding: 0.2rem 0.6rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* EXPERIENCE / PROJECTS */
+  .projects-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .project-item {
+    background: var(--bg);
+    padding: 2.5rem 2rem;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 2rem;
+    align-items: start;
+    transition: background 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .project-item:hover { background: var(--surface2); }
+
+  .project-num {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--accent);
+    opacity: 0.6;
+    margin-top: 0.3rem;
+  }
+
+  .project-name {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+  }
+
+  .project-desc {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 600px;
+  }
+
+  .project-tags {
+    display: flex;
+    gap: 0.4rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 0.67rem;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 0.15rem 0.55rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .project-arrow {
+    font-size: 1.1rem;
+    color: var(--muted);
+    transition: all 0.2s;
+    margin-top: 0.2rem;
+  }
+
+  .project-item:hover .project-arrow {
+    color: var(--accent);
+    transform: translate(4px, -4px);
+  }
+
+  /* PRICING */
+  .pricing-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 2rem;
+  }
+
+  .price-card {
+    background: var(--bg);
+    padding: 2.5rem 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.2s;
+  }
+
+  .price-card.featured {
+    background: var(--surface);
+    border-left: 3px solid var(--accent);
+  }
+
+  .price-card:hover { background: var(--surface2); }
+
+  .price-tier {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .price-amount {
+    font-size: 2.8rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+
+  .price-amount span {
+    font-size: 1rem;
+    color: var(--muted);
+    font-weight: 400;
+    font-family: var(--mono);
+  }
+
+  .price-desc {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .price-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .price-features li {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .price-features li::before {
+    content: '→';
+    color: var(--accent);
+    font-size: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .pricing-note {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent2);
+    background: rgba(255,123,57,0.04);
+    line-height: 1.6;
+  }
+
+  /* CONTACT */
+  .contact-section {
+    text-align: center;
+    padding: 6rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .contact-section::before {
+    content: 'GGCTX';
+    position: absolute;
+    font-size: clamp(6rem, 18vw, 16rem);
+    font-weight: 800;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.04);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    pointer-events: none;
+    letter-spacing: -0.03em;
+  }
+
+  .contact-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  .contact-content h2 {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    margin-bottom: 1rem;
+    letter-spacing: -0.04em;
+  }
+
+  .contact-content p {
+    font-family: var(--mono);
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.7;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-text {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .footer-accent { color: var(--accent); }
+
+  /* DIVIDER */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 4rem 1.5rem; }
+    .hero { padding: 7rem 1.5rem 4rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .pricing-wrapper { grid-template-columns: 1fr; }
+    .project-item { grid-template-columns: auto 1fr; }
+    .project-arrow { display: none; }
+    footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">GG<span>CTX</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">about</a></li>
+    <li><a href="#skills">skills</a></li>
+    <li><a href="#work">work</a></li>
+    <li><a href="#pricing">pricing</a></li>
+    <li><a href="#contact">contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top" style="max-width:100%; padding-top: 8rem;">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Advanced Roblox Scripter</div>
+    <h1>
+      GGCTX<br>
+      <span class="line2">Scripting</span>
+    </h1>
+    <p class="hero-desc">
+      I build production-ready systems for Roblox games — clean, modular, and built to scale.<br>
+      No spaghetti code. No half-baked solutions.
+    </p>
+    <div class="hero-cta">
+      <a href="#work" class="btn-primary">View My Work</a>
+      <a href="#contact" class="btn-ghost">Get in Touch</a>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <div class="ticker-item">UI Scripting</div>
+    <div class="ticker-item">Data Saving</div>
+    <div class="ticker-item">Profile Service</div>
+    <div class="ticker-item">Game Mechanics</div>
+    <div class="ticker-item">Modular Systems</div>
+    <div class="ticker-item">Global Leaderboards</div>
+    <div class="ticker-item">Scalable Code</div>
+    <div class="ticker-item">Module Scripts</div>
+    <div class="ticker-item">Luau</div>
+    <div class="ticker-item">UI Scripting</div>
+    <div class="ticker-item">Data Saving</div>
+    <div class="ticker-item">Profile Service</div>
+    <div class="ticker-item">Game Mechanics</div>
+    <div class="ticker-item">Modular Systems</div>
+    <div class="ticker-item">Global Leaderboards</div>
+    <div class="ticker-item">Scalable Code</div>
+    <div class="ticker-item">Module Scripts</div>
+    <div class="ticker-item">Luau</div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about" style="max-width: 1100px; margin: 0 auto;">
+  <div class="section-label" data-num="01">About</div>
+  <div class="about-grid">
+    <div class="about-text fade-in">
+      <h2>I write code<br>that actually works.</h2>
+      <p>
+        Hey, I'm <strong>GGCTX</strong> — an advanced Roblox scripter who obsesses over clean architecture and systems that don't fall apart under pressure. I build things that are meant to be <strong>maintained, extended, and scaled.</strong>
+      </p>
+      <p>
+        My code is organized around <strong>ModuleScripts</strong>, clear separation of concerns, and naming conventions that don't make future devs cry. Whether it's a complex data pipeline or a slick UI — I do it right.
+      </p>
+      <p>
+        I've shipped two of my own games from scratch, which means I know the full lifecycle: architecture, iteration, and deployment. No fluff, just working systems.
+      </p>
+    </div>
+    <div class="about-stats fade-in">
+      <div class="stat-box">
+        <div class="stat-num">2<span>+</span></div>
+        <div class="stat-label">Shipped Games</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">∞<span></span></div>
+        <div class="stat-label">Scalable Systems</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">0</div>
+        <div class="stat-label">Spaghetti Code</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">700<span>R$</span></div>
+        <div class="stat-label">Starting Price</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SKILLS -->
+<section id="skills" style="max-width: 1100px; margin: 0 auto;">
+  <div class="section-label" data-num="02">Skills</div>
+  <h2 class="fade-in">What I'm<br>good at.</h2>
+  <div class="skills-wrapper fade-in">
+    <div class="skill-card">
+      <span class="skill-icon">🖥️</span>
+      <div class="skill-title">UI Scripting</div>
+      <div class="skill-desc">Inventories, shops, settings menus, HUDs. Smooth tweens, responsive layouts, and clean connections between UI and backend logic.</div>
+      <span class="skill-tag">Tween · Frame · GuiObject</span>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">⚙️</span>
+      <div class="skill-title">Game Mechanics</div>
+      <div class="skill-desc">Custom gameplay loops, triggers, interactions, and complex event-driven systems. Built for feel and reliability — not just functionality.</div>
+      <span class="skill-tag">RemoteEvents · BindableEvents</span>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">💾</span>
+      <div class="skill-title">Data Saving</div>
+      <div class="skill-desc">Persistent player data via Profile Service. Zero data loss, session locking, and proper reconciliation. No DataStore spaghetti.</div>
+      <span class="skill-tag">Profile Service · DataStore</span>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">🏆</span>
+      <div class="skill-title">Global Leaderboards</div>
+      <div class="skill-desc">Ordered DataStores with proper caching and update intervals. Real-time or periodic — built to handle large player counts without hitting limits.</div>
+      <span class="skill-tag">OrderedDataStore · Leaderboard</span>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">🧩</span>
+      <div class="skill-title">Modular Architecture</div>
+      <div class="skill-desc">Every system is a clean module. Plug-and-play, easy to debug, easy to hand off. No magic globals, no dependencies you can't trace.</div>
+      <span class="skill-tag">ModuleScript · Require · OOP</span>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">📐</span>
+      <div class="skill-title">Scalable & Maintainable Code</div>
+      <div class="skill-desc">Scripts built with future changes in mind. Configurable parameters, clear comments, and structure that makes iteration fast and painless.</div>
+      <span class="skill-tag">Config · Luau · Best Practices</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- WORK / EXPERIENCE -->
+<section id="work" style="max-width: 1100px; margin: 0 auto;">
+  <div class="section-label" data-num="03">Experience</div>
+  <h2 class="fade-in">Projects I've<br>built & shipped.</h2>
+  <div class="projects-list fade-in">
+    <a href="https://www.roblox.com/es/games/108773795414800/Countdown-to-crash-the-server" target="_blank" class="project-item">
+      <div class="project-num">01</div>
+      <div>
+        <div class="project-name">Countdown to Crash the Server</div>
+        <div class="project-desc">
+          A full game built from scratch. Features advanced server-side logic, synchronized countdowns across clients, custom game state management, and optimized event handling. Designed and scripted solo — from architecture to release.
+        </div>
+        <div class="project-tags">
+          <span class="tag">Game Mechanics</span>
+          <span class="tag">Server Logic</span>
+          <span class="tag">Client Sync</span>
+          <span class="tag">Custom Systems</span>
+        </div>
+      </div>
+      <div class="project-arrow">↗</div>
+    </a>
+    <a href="https://www.roblox.com/es/games/127343352783402/Escape-from-the-Disaster" target="_blank" class="project-item">
+      <div class="project-num">02</div>
+      <div>
+        <div class="project-name">Escape from the Disaster</div>
+        <div class="project-desc">
+          A dynamic disaster-survival game with procedural event selection, player tracking, modular disaster scripts, and a clean round system. Entire codebase is organized around reusable modules for easy disaster addition and balancing.
+        </div>
+        <div class="project-tags">
+          <span class="tag">Round System</span>
+          <span class="tag">Modular Design</span>
+          <span class="tag">Event Logic</span>
+          <span class="tag">Player Tracking</span>
+        </div>
+      </div>
+      <div class="project-arrow">↗</div>
+    </a>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PRICING -->
+<section id="pricing" style="max-width: 1100px; margin: 0 auto;">
+  <div class="section-label" data-num="04">Pricing</div>
+  <h2 class="fade-in">What it<br>costs to build right.</h2>
+  <div class="pricing-wrapper fade-in">
+    <div class="price-card">
+      <div class="price-tier">Starter</div>
+      <div class="price-amount">700 <span>R$ starting</span></div>
+      <div class="price-desc">Simple systems, small features, standalone scripts. Things that are clean, tested, and delivered fast.</div>
+      <ul class="price-features">
+        <li>Basic UI scripting</li>
+        <li>Small game mechanics</li>
+        <li>Simple data systems</li>
+        <li>Bug fixes & optimization</li>
+      </ul>
+    </div>
+    <div class="price-card featured">
+      <div class="price-tier">Complex Systems</div>
+      <div class="price-amount">Quoted <span>per project</span></div>
+      <div class="price-desc">Full systems, interconnected modules, data pipelines, leaderboards. Price depends on scope and complexity — always discussed upfront.</div>
+      <ul class="price-features">
+        <li>Full game systems</li>
+        <li>Profile Service data saving</li>
+        <li>Global leaderboards</li>
+        <li>Advanced UI with backend logic</li>
+        <li>Custom modular architecture</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pricing-note fade-in">
+    ⚠️ Pricing varies based on complexity, timeline, and scope. Every project gets a proper estimate before any work starts. No surprises, no hidden fees — just honest communication.
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<div class="contact-section" id="contact">
+  <div class="contact-content">
+    <div class="section-label" data-num="05" style="justify-content:center;">Contact</div>
+    <h2>Let's build<br>something.</h2>
+    <p>Got a project in mind? Reach out on Discord or Roblox. I respond fast and I'll be straight with you about scope, timeline, and price.</p>
+    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; margin-top:0.5rem;">
+      <a href="https://www.roblox.com/es/users/1848622741/profile" target="_blank" class="btn-primary">Roblox Profile</a>
+      <a href="#" onclick="navigator.clipboard.writeText('ggctx'); this.innerText='Copied!'; setTimeout(()=>this.innerText='Discord: ggctx',2000); return false;" class="btn-ghost" style="display:flex;align-items:center;gap:0.5rem;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.7"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.1 18.08.114 18.1.133 18.113a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+        Discord: ggctx
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-text">GGCTX — <span class="footer-accent">Advanced Roblox Scripter</span></span>
+  <span class="footer-text">Built to scale. Scripted to last.</span>
+</footer>
+
+<script>
+  // Intersection observer for fade-in animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
